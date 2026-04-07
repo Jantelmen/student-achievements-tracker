@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-upload"></i> Добавить новое достижение</h5>
+            </div>
+            
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <!-- Студент -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <span class="text-danger">*</span> Студент
+                        </label>
+                        <div class="btn-group w-100 mb-2" role="group">
+                            <button type="button" class="btn btn-outline-primary" id="studentSelectBtn">Выбрать из списка</button>
+                            <button type="button" class="btn btn-outline-secondary" id="studentManualBtn">Ввести вручную</button>
+                        </div>
+                        
+                        <div id="studentSelectDiv">
+                            <select class="form-control" name="student_id" id="studentSelect">
+                                <option value="">-- Выберите студента --</option>
+                                {% for student in students %}
+                                <option value="{{ student.student_id }}">
+                                    {{ student.last_name }} {{ student.first_name }} ({{ student.group_name }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-secondary">Выберите из существующих</small>
+                        </div>
+                        
+                        <div id="studentManualDiv" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <input type="text" class="form-control" id="manual_first_name" placeholder="Имя">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <input type="text" class="form-control" id="manual_last_name" placeholder="Фамилия">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <input type="email" class="form-control" id="manual_email" placeholder="Email">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <input type="text" class="form-control" id="manual_group" placeholder="Группа (КЗИ-241)">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <input type="number" class="form-control" id="manual_year" placeholder="Год поступления" value="2024">
+                                </div>
+                            </div>
+                            <small class="text-secondary">Будет создан новый студент</small>
+                            <input type="hidden" name="student_id" id="studentIdHidden">
+                            <input type="hidden" name="create_new_student" id="createNewStudent" value="0">
+                        </div>
+                    </div>
+                    
+                    <!-- Мероприятие -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <span class="text-danger">*</span> Мероприятие
+                        </label>
+                        <div class="btn-group w-100 mb-2" role="group">
+                            <button type="button" class="btn btn-outline-primary" id="compSelectBtn">Выбрать из списка</button>
+                            <button type="button" class="btn btn-outline-secondary" id="compManualBtn">Ввести вручную</button>
+                        </div>
+                        
+                        <div id="compSelectDiv">
+                            <select class="form-control" name="competition_id" id="compSelect">
+                                <option value="">-- Выберите мероприятие --</option>
+                                {% for comp in competitions %}
+                                <option value="{{ comp.competition_id }}">
+                                    {{ comp.title }} 
+                                    {% if comp.start_date %}
+                                    ({{ comp.start_date.strftime('%d.%m.%Y') }})
+                                    {% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-secondary">Выберите из существующих</small>
+                        </div>
+                        
+                        <div id="compManualDiv" style="display: none;">
+                            <div class="row">
+                                <div class="col-12 mb-2">
+                                    <input type="text" class="form-control" id="manual_title" placeholder="Название мероприятия">
+                                </div>
+                                <div class="col-12 mb-2">
+                                    <textarea class="form-control" id="manual_description" rows="2" placeholder="Описание"></textarea>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <select class="form-control" id="manual_type">
+                                        <option value="CTF">CTF</option>
+                                        <option value="Olympiad">Олимпиада</option>
+                                        <option value="Contest">Конкурс</option>
+                                        <option value="Hackathon">Хакатон</option>
+                                        <option value="Other">Другое</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <select class="form-control" id="manual_level">
+                                        <option value="University">Университетский</option>
+                                        <option value="City">Городской</option>
+                                        <option value="Regional">Региональный</option>
+                                        <option value="National">Всероссийский</option>
+                                        <option value="International">Международный</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <input type="date" class="form-control" id="manual_start_date" placeholder="Дата начала">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <input type="date" class="form-control" id="manual_end_date" placeholder="Дата окончания">
+                                </div>
+                            </div>
+                            <small class="text-secondary">Будет создано новое мероприятие</small>
+                            <input type="hidden" name="competition_id" id="compIdHidden">
+                            <input type="hidden" name="create_new_competition" id="createNewCompetition" value="0">
+                        </div>
+                    </div>
+                    
+                    <!-- Результат и дата -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <span class="text-danger">*</span> Результат
+                            </label>
+                            <input type="text" class="form-control" name="result" 
+                                   placeholder="например: 1 место, призер, участник" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <span class="text-danger">*</span> Дата достижения
+                            </label>
+                            <input type="date" class="form-control" name="date_achieved" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Преподаватель -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Преподаватель (кто готовил)</label>
+                        <div class="btn-group w-100 mb-2" role="group">
+                            <button type="button" class="btn btn-outline-primary" id="teacherSelectBtn">Выбрать из списка</button>
+                            <button type="button" class="btn btn-outline-secondary" id="teacherManualBtn">Ввести вручную</button>
+                        </div>
+                        
+                        <div id="teacherSelectDiv">
+                            <select class="form-control" name="teacher_id" id="teacherSelect">
+                                <option value="">-- Не указан --</option>
+                                {% for teacher in teachers %}
+                                <option value="{{ teacher.teacher_id }}">
+                                    {{ teacher.last_name }} {{ teacher.first_name }} ({{ teacher.department }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div id="teacherManualDiv" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <input type="text" class="form-control" id="manual_teacher_first" placeholder="Имя преподавателя">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <input type="text" class="form-control" id="manual_teacher_last" placeholder="Фамилия">
+                                </div>
+                                <div class="col-12 mb-2">
+                                    <input type="email" class="form-control" id="manual_teacher_email" placeholder="Email">
+                                </div>
+                                <div class="col-12 mb-2">
+                                    <input type="text" class="form-control" id="manual_teacher_dept" placeholder="Кафедра" value="Комплексная защита информации">
+                                </div>
+                            </div>
+                            <small class="text-secondary">Будет создан новый преподаватель</small>
+                            <input type="hidden" name="teacher_id" id="teacherIdHidden">
+                            <input type="hidden" name="create_new_teacher" id="createNewTeacher" value="0">
+                        </div>
+                    </div>
+                    
+                    <!-- Тип документа (НОВЫЙ БЛОК) -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <span class="text-danger">*</span> Тип подтверждающего документа
+                        </label>
+                        <select class="form-control" name="document_type" id="documentType" required>
+                            <option value="diploma">🏆 Диплом/Сертификат</option>
+                            <option value="diploma_winner">🥇 Диплом победителя/призёра</option>
+                            <option value="certificate">📜 Сертификат участника</option>
+                            <option value="thankyou">🙏 Благодарственное письмо</option>
+                            <option value="other">📎 Другое подтверждение</option>
+                        </select>
+                        <small class="text-secondary">Выберите тип документа, подтверждающего участие/победу</small>
+                    </div>
+                    
+                    <!-- Загрузка файла (ОБНОВЛЁННЫЙ БЛОК) -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <span class="text-danger">*</span> Файл подтверждения
+                        </label>
+                        <input type="file" class="form-control" name="diploma_file" 
+                               accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
+                        <div class="mt-2">
+                            <small class="text-secondary">
+                                <i class="bi bi-info-circle"></i> 
+                                Допустимые форматы: PDF, JPG, PNG, DOC, DOCX. Максимальный размер: 16MB
+                            </small>
+                            <br>
+                            <small class="text-warning">
+                                <i class="bi bi-shield-check"></i> 
+                                Рекомендуется загружать сканы дипломов, сертификатов или выписок с результатов
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info py-2 mt-2">
+                        <small><i class="bi bi-info-circle"></i> Поля с <span class="text-danger">*</span> обязательны для заполнения</small>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Сохранить достижение
+                        </button>
+                        <a href="{{ url_for('achievements_list') }}" class="btn btn-secondary">
+                            Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Переключение между выбором и ручным вводом для студентов
+document.getElementById('studentSelectBtn').onclick = () => {
+    document.getElementById('studentSelectDiv').style.display = 'block';
+    document.getElementById('studentManualDiv').style.display = 'none';
+    document.getElementById('createNewStudent').value = '0';
+};
+document.getElementById('studentManualBtn').onclick = () => {
+    document.getElementById('studentSelectDiv').style.display = 'none';
+    document.getElementById('studentManualDiv').style.display = 'block';
+    document.getElementById('createNewStudent').value = '1';
+};
+
+// Переключение для мероприятий
+document.getElementById('compSelectBtn').onclick = () => {
+    document.getElementById('compSelectDiv').style.display = 'block';
+    document.getElementById('compManualDiv').style.display = 'none';
+    document.getElementById('createNewCompetition').value = '0';
+};
+document.getElementById('compManualBtn').onclick = () => {
+    document.getElementById('compSelectDiv').style.display = 'none';
+    document.getElementById('compManualDiv').style.display = 'block';
+    document.getElementById('createNewCompetition').value = '1';
+};
+
+// Переключение для преподавателей
+document.getElementById('teacherSelectBtn').onclick = () => {
+    document.getElementById('teacherSelectDiv').style.display = 'block';
+    document.getElementById('teacherManualDiv').style.display = 'none';
+    document.getElementById('createNewTeacher').value = '0';
+};
+document.getElementById('teacherManualBtn').onclick = () => {
+    document.getElementById('teacherSelectDiv').style.display = 'none';
+    document.getElementById('teacherManualDiv').style.display = 'block';
+    document.getElementById('createNewTeacher').value = '1';
+};
+
+// Перед отправкой формы - собираем данные
+document.querySelector('form').onsubmit = (e) => {
+    if (document.getElementById('createNewStudent').value === '1') {
+        const studentData = {
+            first_name: document.getElementById('manual_first_name').value,
+            last_name: document.getElementById('manual_last_name').value,
+            email: document.getElementById('manual_email').value,
+            group: document.getElementById('manual_group').value,
+            enrollment_year: document.getElementById('manual_year').value
+        };
+        document.getElementById('studentIdHidden').name = 'new_student_data';
+        document.getElementById('studentIdHidden').value = JSON.stringify(studentData);
+    }
+    
+    if (document.getElementById('createNewCompetition').value === '1') {
+        const compData = {
+            title: document.getElementById('manual_title').value,
+            description: document.getElementById('manual_description').value,
+            comp_type: document.getElementById('manual_type').value,
+            level: document.getElementById('manual_level').value,
+            start_date: document.getElementById('manual_start_date').value,
+            end_date: document.getElementById('manual_end_date').value
+        };
+        document.getElementById('compIdHidden').name = 'new_competition_data';
+        document.getElementById('compIdHidden').value = JSON.stringify(compData);
+    }
+    
+    if (document.getElementById('createNewTeacher').value === '1') {
+        const teacherData = {
+            first_name: document.getElementById('manual_teacher_first').value,
+            last_name: document.getElementById('manual_teacher_last').value,
+            email: document.getElementById('manual_teacher_email').value,
+            department: document.getElementById('manual_teacher_dept').value
+        };
+        document.getElementById('teacherIdHidden').name = 'new_teacher_data';
+        document.getElementById('teacherIdHidden').value = JSON.stringify(teacherData);
+    }
+};
+</script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-person-badge"></i> Отчет по преподавателям</h2>
+    <div>
+        <button class="btn btn-success" onclick="exportReport('pdf')">
+            <i class="bi bi-file-pdf"></i> PDF
+        </button>
+        <button class="btn btn-info" onclick="exportReport('csv')">
+            <i class="bi bi-file-spreadsheet"></i> CSV
+        </button>
+        <a href="{{ url_for('reports') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Назад
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Преподаватели и их студенты</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Преподаватель</th>
+                        <th>Кафедра</th>
+                        <th>Подготовлено студентов</th>
+                        <th>Всего достижений</th>
+                        <th>Побед (1 места)</th>
+                        <th>Студенты</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for teacher in stats %}
+                    <tr>
+                        <td>
+                            <strong>{{ teacher.last_name }} {{ teacher.first_name }}</strong>
+                        </td>
+                        <td>{{ teacher.department }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ teacher.students_prepared }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-success">{{ teacher.total_achievements or 0 }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-warning">{{ teacher.first_places or 0 }}</span>
+                        </td>
+                        <td>
+                            <small class="text-secondary">
+                                {% if teacher.students_list %}
+                                    {{ teacher.students_list[:50] }}{% if teacher.students_list|length > 50 %}...{% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Рейтинг преподавателей -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0">Рейтинг преподавателей</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for teacher in stats[:3] %}
+            <div class="col-md-4 mb-3">
+                <div class="card bg-{{ ['warning', 'secondary', 'bronze'][loop.index0] }} text-white">
+                    <div class="card-body text-center">
+                        <h1 class="mb-3">{{ loop.index }}</h1>
+                        <h5>{{ teacher.last_name }} {{ teacher.first_name[:1] }}.</h5>
+                        <p class="mb-0">{{ teacher.students_prepared }} студентов</p>
+                        <small>{{ teacher.total_achievements }} достижений</small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+function exportReport(format) {
+    window.location.href = `/reports/export/teachers?format=${format}`;
+}
+</script>
+
+<style>
+.bg-bronze {
+    background: linear-gradient(135deg, #cd7f32, #b06d2b);
+}
+</style>
+{% endblock %}

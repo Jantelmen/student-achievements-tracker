@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="bi bi-folder2-open"></i> Документы студента</h2>
+        <p class="text-secondary mb-0">
+            {{ student.last_name }} {{ student.first_name }} · {{ student.group_name }}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('student_achievements', student_id=student.student_id) }}" class="btn btn-outline-info">
+            <i class="bi bi-stars"></i> Достижения
+        </a>
+        <a href="{{ url_for('students_list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Назад
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Подтверждающие документы</h5>
+    </div>
+    <div class="card-body">
+        {% if documents %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Мероприятие</th>
+                        <th>Результат</th>
+                        <th>Тип документа</th>
+                        <th>Исходное имя файла</th>
+                        <th>Дата</th>
+                        <th>Статус</th>
+                        <th>Файл</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in documents %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ doc.competition_title }}</strong></td>
+                        <td>{{ doc.result }}</td>
+                        <td>{{ document_types.get(doc.document_type, 'Другое подтверждение') }}</td>
+                        <td>{{ doc.document_original_name or doc.diploma_path }}</td>
+                        <td>{{ doc.date_achieved.strftime('%d.%m.%Y') if doc.date_achieved else '-' }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if doc.is_confirmed else 'warning' }}">
+                                {{ 'Подтверждено' if doc.is_confirmed else 'Ожидает подтверждения' }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('static', filename='uploads/diplomas/' + doc.diploma_path) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-box-arrow-up-right"></i> Открыть
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info mb-0">
+            У этого студента пока нет загруженных подтверждающих документов.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

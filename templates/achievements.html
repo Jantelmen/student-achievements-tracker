@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-stars" style="color: #00ff9d;"></i> Достижения студентов</h2>
+    <a href="{{ url_for('achievement_add') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Добавить достижение
+    </a>
+</div>
+
+<!-- Фильтры -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <select class="form-select bg-dark text-white" id="filterType">
+                    <option value="">Все типы</option>
+                    <option value="CTF">CTF</option>
+                    <option value="Olympiad">Олимпиады</option>
+                    <option value="Hackathon">Хакатоны</option>
+                    <option value="Contest">Конкурсы</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select bg-dark text-white" id="filterLevel">
+                    <option value="">Все уровни</option>
+                    <option value="University">Университетский</option>
+                    <option value="City">Городской</option>
+                    <option value="Regional">Региональный</option>
+                    <option value="National">Всероссийский</option>
+                    <option value="International">Международный</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select bg-dark text-white" id="filterStatus">
+                    <option value="">Все статусы</option>
+                    <option value="confirmed">Подтвержденные</option>
+                    <option value="pending">Ожидают</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="text" class="form-control bg-dark text-white" placeholder="Поиск..." id="searchInput">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Сетка достижений -->
+<div class="row" id="achievementsGrid">
+    {% for ach in achievements %}
+    <div class="col-md-6 col-lg-4 mb-4 achievement-item" 
+         data-type="{{ ach.competition_type }}"
+         data-level="{{ ach.level }}"
+         data-status="{{ 'confirmed' if ach.is_confirmed else 'pending' }}">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>
+                    {% if ach.competition_type == 'CTF' %}
+                        <i class="bi bi-shield-lock-fill" style="color: #ff6b6b;"></i>
+                    {% elif ach.competition_type == 'Olympiad' %}
+                        <i class="bi bi-trophy-fill" style="color: #ffd700;"></i>
+                    {% elif ach.competition_type == 'Hackathon' %}
+                        <i class="bi bi-code-square-fill" style="color: #00ff9d;"></i>
+                    {% else %}
+                        <i class="bi bi-award-fill"></i>
+                    {% endif %}
+                    {{ ach.comp_title }}
+                </span>
+                <span class="badge bg-{{ 'danger' if ach.level == 'International' else 'warning' }}">
+                    {{ ach.level }}
+                </span>
+            </div>
+            
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center me-3"
+                         style="width: 50px; height: 50px;">
+                        <span class="text-white fw-bold">
+                            {{ ach.student_first[0] }}{{ ach.student_last[0] }}
+                        </span>
+                    </div>
+                    <div>
+                        <h6 class="mb-0">{{ ach.student_last }} {{ ach.student_first }}</h6>
+                        <small class="text-secondary">{{ ach.group_name }}</small>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <span class="badge bg-success" style="font-size: 1rem;">
+                        <i class="bi bi-trophy"></i> {{ ach.result }}
+                    </span>
+                </div>
+                
+                {% if ach.teacher_first %}
+                <p class="small text-secondary mb-2">
+                    <i class="bi bi-person-badge"></i> Преподаватель: {{ ach.teacher_last }} {{ ach.teacher_first }}
+                </p>
+                {% endif %}
+                
+                <!-- Тип документа (НОВОЕ) -->
+                {% if ach.document_type %}
+                <p class="small text-secondary mb-2">
+                    <i class="bi bi-file-text"></i> 
+                    {% if ach.document_type == 'diploma' %}🏆 Диплом/Сертификат
+                    {% elif ach.document_type == 'diploma_winner' %}🥇 Диплом победителя
+                    {% elif ach.document_type == 'certificate' %}📜 Сертификат участника
+                    {% elif ach.document_type == 'thankyou' %}🙏 Благодарность
+                    {% else %}📎 Другое подтверждение
+                    {% endif %}
+                </p>
+                {% endif %}
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-secondary">
+                        <i class="bi bi-calendar"></i> {{ ach.date_achieved }}
+                    </small>
+                    <span class="badge bg-{{ 'success' if ach.is_confirmed else 'warning' }}">
+                        {{ '✓ Подтверждено' if ach.is_confirmed else '⏳ Ожидает' }}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="card-footer bg-transparent">
+                <!-- Кнопки просмотра/скачивания документа (ОБНОВЛЁННЫЕ) -->
+                {% if ach.diploma_path %}
+                <div class="btn-group w-100 mb-2">
+                    <a href="{{ url_for('static', filename='uploads/diplomas/' + ach.diploma_path) }}" 
+                       class="btn btn-sm btn-outline-info" target="_blank">
+                        <i class="bi bi-eye"></i> Просмотреть
+                    </a>
+                    <a href="{{ url_for('static', filename='uploads/diplomas/' + ach.diploma_path) }}" 
+                       class="btn btn-sm btn-outline-success" download>
+                        <i class="bi bi-download"></i> Скачать
+                    </a>
+                </div>
+                {% else %}
+                <div class="text-center mb-2">
+                    <span class="text-muted small">
+                        <i class="bi bi-file-earmark-x"></i> Документ не загружен
+                    </span>
+                </div>
+                {% endif %}
+                
+                <!-- Кнопки действий -->
+                <div class="btn-group w-100">
+                    {% if current_user.is_teacher() and not ach.is_confirmed %}
+                    <button class="btn btn-sm btn-success" onclick="confirmAchievement({{ ach.achievement_id }})">
+                        <i class="bi bi-check-lg"></i> Подтвердить
+                    </button>
+                    {% endif %}
+                    
+                    {% if current_user.is_teacher() %}
+                    <button class="btn btn-sm btn-danger" onclick="deleteAchievement({{ ach.achievement_id }})">
+                        <i class="bi bi-trash"></i> Удалить
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info text-center">
+            <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+            <p>Нет добавленных достижений</p>
+            <a href="{{ url_for('achievement_add') }}" class="btn btn-primary">
+                Добавить первое достижение
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+// Фильтрация достижений
+document.getElementById('filterType').addEventListener('change', filterAchievements);
+document.getElementById('filterLevel').addEventListener('change', filterAchievements);
+document.getElementById('filterStatus').addEventListener('change', filterAchievements);
+document.getElementById('searchInput').addEventListener('input', filterAchievements);
+
+function filterAchievements() {
+    const type = document.getElementById('filterType').value;
+    const level = document.getElementById('filterLevel').value;
+    const status = document.getElementById('filterStatus').value;
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    
+    const items = document.querySelectorAll('.achievement-item');
+    
+    items.forEach(item => {
+        let show = true;
+        
+        if (type && item.dataset.type !== type) show = false;
+        if (level && item.dataset.level !== level) show = false;
+        if (status && item.dataset.status !== status) show = false;
+        
+        if (search) {
+            const text = item.textContent.toLowerCase();
+            if (!text.includes(search)) show = false;
+        }
+        
+        item.style.display = show ? 'block' : 'none';
+    });
+}
+
+function confirmAchievement(id) {
+    if (confirm('Подтвердить это достижение?')) {
+        fetch(`/api/achievements/${id}/confirm`, { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Ошибка при подтверждении');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ошибка при подтверждении');
+            });
+    }
+}
+
+function deleteAchievement(id) {
+    if (confirm('Удалить это достижение?')) {
+        fetch(`/api/achievements/${id}/delete`, { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Ошибка при удалении');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ошибка при удалении');
+            });
+    }
+}
+</script>
+{% endblock %}

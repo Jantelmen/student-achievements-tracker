@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-calendar-event-fill" style="color: #00ff9d;"></i> Мероприятия</h2>
+    {% if current_user.is_teacher() %}
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCompetitionModal">
+        <i class="bi bi-calendar-plus"></i> Добавить мероприятие
+    </button>
+    {% endif %}
+</div>
+
+<div class="row">
+    {% for comp in competitions %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>
+                    {% if comp.competition_type == 'CTF' %}
+                        <i class="bi bi-shield-lock-fill" style="color: #ff6b6b;"></i>
+                    {% elif comp.competition_type == 'Olympiad' %}
+                        <i class="bi bi-trophy-fill" style="color: #ffd700;"></i>
+                    {% elif comp.competition_type == 'Hackathon' %}
+                        <i class="bi bi-code-square-fill" style="color: #00ff9d;"></i>
+                    {% else %}
+                        <i class="bi bi-calendar-event"></i>
+                    {% endif %}
+                    {{ comp.title }}
+                </span>
+                <span class="badge bg-{{ 'danger' if comp.level == 'International' else 'warning' }}">
+                    {{ comp.level }}
+                </span>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ comp.description or 'Нет описания' }}</p>
+                
+                <!-- Даты мероприятия -->
+                <div class="mt-3 p-2 bg-dark rounded">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <small class="text-secondary">Начало:</small>
+                            <div class="fw-bold text-success">
+                                <i class="bi bi-calendar-check"></i> 
+                                {{ comp.start_date.strftime('%d.%m.%Y') if comp.start_date else 'Не указано' }}
+                            </div>
+                        </div>
+                        <div>
+                            <small class="text-secondary">Конец:</small>
+                            <div class="fw-bold text-danger">
+                                <i class="bi bi-calendar-x"></i> 
+                                {{ comp.end_date.strftime('%d.%m.%Y') if comp.end_date else 'Не указано' }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Длительность -->
+                    {% if comp.start_date and comp.end_date %}
+                    {% set days = (comp.end_date - comp.start_date).days %}
+                    <div class="mt-2 text-center">
+                        <span class="badge bg-info">
+                            <i class="bi bi-clock"></i> 
+                            {% if days == 0 %}
+                                Один день
+                            {% elif days == 1 %}
+                                1 день
+                            {% elif days < 7 %}
+                                {{ days }} дней
+                            {% elif days < 30 %}
+                                {{ (days/7)|round|int }} недель
+                            {% else %}
+                                {{ (days/30)|round|int }} месяцев
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="badge bg-info">{{ comp.competition_type }}</span>
+                    {% if current_user.is_teacher() %}
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-warning" 
+                                onclick="openEditModal({{ comp.competition_id }})"
+                                title="Редактировать"
+                                data-bs-toggle="modal" 
+                                data-bs-target="#editCompetitionModal">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <a href="#" class="btn btn-outline-danger" onclick="alert('Удаление позже')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Модальное окно добавления мероприятия -->
+<div class="modal fade" id="addCompetitionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-calendar-plus"></i> Добавить мероприятие</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('competition_add') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <span class="text-danger">*</span> Название
+                        </label>
+                        <input type="text" class="form-control" name="title" 
+                               placeholder="Введите название мероприятия" required>
+                        <small class="text-secondary">Например: CTF Siberia 2025</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Описание</label>
+                        <textarea class="form-control" name="description" rows="3" 
+                                  placeholder="Краткое описание мероприятия"></textarea>
+                        <small class="text-secondary">Необязательное поле</small>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <span class="text-danger">*</span> Тип
+                            </label>
+                            <select class="form-control" name="comp_type" required>
+                                <option value="">Выберите тип</option>
+                                <option value="CTF">CTF</option>
+                                <option value="Olympiad">Олимпиада</option>
+                                <option value="Contest">Конкурс</option>
+                                <option value="Hackathon">Хакатон</option>
+                                <option value="Other">Другое</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <span class="text-danger">*</span> Уровень
+                            </label>
+                            <select class="form-control" name="level" required>
+                                <option value="">Выберите уровень</option>
+                                <option value="University">Университетский</option>
+                                <option value="City">Городской</option>
+                                <option value="Regional">Региональный</option>
+                                <option value="National">Всероссийский</option>
+                                <option value="International">Международный</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <span class="text-danger">*</span> Дата начала
+                            </label>
+                            <input type="date" class="form-control" name="start_date" required>
+                            <small class="text-secondary">Когда начинается</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <span class="text-danger">*</span> Дата окончания
+                            </label>
+                            <input type="date" class="form-control" name="end_date" required>
+                            <small class="text-secondary">Когда заканчивается</small>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info py-2 mt-2">
+                        <small><i class="bi bi-info-circle"></i> Поля с <span class="text-danger">*</span> обязательны для заполнения</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Добавить мероприятие</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно редактирования мероприятия -->
+<div class="modal fade" id="editCompetitionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil-fill"></i> Редактировать мероприятие</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="" id="editCompetitionForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <span class="text-danger">*</span> Название
+                        </label>
+                        <input type="text" class="form-control" name="title" id="edit_title" 
+                               placeholder="Введите название мероприятия" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Описание</label>
+                        <textarea class="form-control" name="description" id="edit_description" 
+                                  rows="3" placeholder="Краткое описание мероприятия"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <span class="text-danger">*</span> Тип
+                            </label>
+                            <select class="form-control" name="comp_type" id="edit_comp_type" required>
+                                <option value="CTF">CTF</option>
+                                <option value="Olympiad">Олимпиада</option>
+                                <option value="Contest">Конкурс</option>
+                                <option value="Hackathon">Хакатон</option>
+                                <option value="Other">Другое</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <span class="text-danger">*</span> Уровень
+                            </label>
+                            <select class="form-control" name="level" id="edit_level" required>
+                                <option value="University">Университетский</option>
+                                <option value="City">Городской</option>
+                                <option value="Regional">Региональный</option>
+                                <option value="National">Всероссийский</option>
+                                <option value="International">Международный</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <span class="text-danger">*</span> Дата начала
+                            </label>
+                            <input type="date" class="form-control" name="start_date" id="edit_start_date" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <span class="text-danger">*</span> Дата окончания
+                            </label>
+                            <input type="date" class="form-control" name="end_date" id="edit_end_date" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function openEditModal(competitionId) {
+    // Получаем данные мероприятия
+    fetch(`/competitions/edit/${competitionId}`)
+        .then(response => response.json())
+        .then(comp => {
+            // Заполняем форму
+            document.getElementById('edit_title').value = comp.title;
+            document.getElementById('edit_description').value = comp.description || '';
+            document.getElementById('edit_comp_type').value = comp.competition_type;
+            document.getElementById('edit_level').value = comp.level;
+            document.getElementById('edit_start_date').value = comp.start_date;
+            document.getElementById('edit_end_date').value = comp.end_date;
+            
+            // Устанавливаем action формы
+            document.getElementById('editCompetitionForm').action = `/competitions/edit/${competitionId}`;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при загрузке данных мероприятия');
+        });
+}
+
+// Валидация дат (конец не раньше начала)
+document.addEventListener('DOMContentLoaded', function() {
+    const forms = ['addCompetitionForm', 'editCompetitionForm'];
+    
+    forms.forEach(formId => {
+        const form = document.getElementById(formId);
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const start = this.querySelector('[name="start_date"]').value;
+                const end = this.querySelector('[name="end_date"]').value;
+                
+                if (start && end && start > end) {
+                    e.preventDefault();
+                    alert('Дата окончания не может быть раньше даты начала!');
+                }
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

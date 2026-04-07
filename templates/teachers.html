@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-person-badge-fill" style="color: #9d00ff;"></i> Преподаватели</h2>
+    {% if current_user.is_admin() %}
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTeacherModal">
+        <i class="bi bi-person-plus-fill"></i> Добавить преподавателя
+    </button>
+    {% endif %}
+</div>
+
+<!-- Таблица преподавателей -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>ФИО</th>
+                        <th>Email</th>
+                        <th>Кафедра</th>
+                        <th>Студентов подготовил</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for teacher in teachers %}
+                    <tr>
+                        <td>{{ teacher.teacher_id }}</td>
+                        <td><strong>{{ teacher.last_name }} {{ teacher.first_name }}</strong></td>
+                        <td>{{ teacher.email }}</td>
+                        <td><span class="badge bg-purple">{{ teacher.department }}</span></td>
+                        <td>
+                            <span class="badge bg-success">{{ teacher.students_count or 0 }}</span>
+                        </td>
+                        <td>
+                            {% if current_user.is_admin() %}
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-warning" 
+                                        onclick="openEditModal({{ teacher.teacher_id }})"
+                                        title="Редактировать"
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#editTeacherModal">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <a href="#" class="btn btn-danger" onclick="alert('Удаление позже')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно добавления преподавателя -->
+<div class="modal fade" id="addTeacherModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-plus-fill"></i> Добавить преподавателя</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('teacher_add') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <span class="text-danger">*</span> Имя
+                        </label>
+                        <input type="text" class="form-control" name="first_name" 
+                               placeholder="Введите имя" required>
+                        <small class="text-secondary">Например: Александр</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <span class="text-danger">*</span> Фамилия
+                        </label>
+                        <input type="text" class="form-control" name="last_name" 
+                               placeholder="Введите фамилию" required>
+                        <small class="text-secondary">Например: Евгеньевич</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <span class="text-danger">*</span> Email
+                        </label>
+                        <input type="email" class="form-control" name="email" 
+                               placeholder="teacher@university.ru" required>
+                        <small class="text-secondary">Рабочая почта</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <span class="text-danger">*</span> Кафедра
+                        </label>
+                        <input type="text" class="form-control" name="department" 
+                               value="Комплексная защита информации" 
+                               placeholder="Название кафедры" required>
+                        <small class="text-secondary">Например: Комплексная защита информации</small>
+                    </div>
+                    
+                    <div class="alert alert-info py-2 mt-2">
+                        <small><i class="bi bi-info-circle"></i> Поля с <span class="text-danger">*</span> обязательны для заполнения</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Добавить преподавателя</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно редактирования преподавателя -->
+<div class="modal fade" id="editTeacherModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil-fill"></i> Редактировать преподавателя</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="" id="editTeacherForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <span class="text-danger">*</span> Имя
+                        </label>
+                        <input type="text" class="form-control" name="first_name" id="edit_first_name" 
+                               placeholder="Введите имя" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <span class="text-danger">*</span> Фамилия
+                        </label>
+                        <input type="text" class="form-control" name="last_name" id="edit_last_name" 
+                               placeholder="Введите фамилию" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <span class="text-danger">*</span> Email
+                        </label>
+                        <input type="email" class="form-control" name="email" id="edit_email" 
+                               placeholder="teacher@university.ru" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <span class="text-danger">*</span> Кафедра
+                        </label>
+                        <input type="text" class="form-control" name="department" id="edit_department" 
+                               placeholder="Название кафедры" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function openEditModal(teacherId) {
+    // Получаем данные преподавателя
+    fetch(`/teachers/edit/${teacherId}`)
+        .then(response => response.json())
+        .then(teacher => {
+            // Заполняем форму
+            document.getElementById('edit_first_name').value = teacher.first_name;
+            document.getElementById('edit_last_name').value = teacher.last_name;
+            document.getElementById('edit_email').value = teacher.email;
+            document.getElementById('edit_department').value = teacher.department;
+            
+            // Устанавливаем action формы
+            document.getElementById('editTeacherForm').action = `/teachers/edit/${teacherId}`;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при загрузке данных преподавателя');
+        });
+}
+</script>
+
+<style>
+.bg-purple {
+    background-color: #9d00ff;
+    color: white;
+}
+</style>
+{% endblock %}

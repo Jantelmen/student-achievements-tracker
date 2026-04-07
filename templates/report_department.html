@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-building"></i> Отчет по кафедре</h2>
+    <div>
+        <button class="btn btn-success" onclick="exportReport('pdf')">
+            <i class="bi bi-file-pdf"></i> PDF
+        </button>
+        <button class="btn btn-info" onclick="exportReport('csv')">
+            <i class="bi bi-file-spreadsheet"></i> CSV
+        </button>
+        <a href="{{ url_for('reports') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Назад
+        </a>
+    </div>
+</div>
+
+<!-- Общая статистика -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5>Всего студентов</h5>
+                <h2>{{ stats|sum(attribute='students_count') }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5>Всего достижений</h5>
+                <h2>{{ stats|sum(attribute='achievements_count') }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h5>Мероприятий</h5>
+                <h2>{{ stats|sum(attribute='competitions_count') }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5>Активность</h5>
+                <h2>{{ (stats|sum(attribute='achievements_count') / stats|sum(attribute='students_count') * 100)|round|int }}%</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Детальный отчет по группам -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Статистика по группам</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Группа</th>
+                        <th>Студентов</th>
+                        <th>Достижений</th>
+                        <th>Мероприятий</th>
+                        <th>Среднее на студента</th>
+                        <th>Топ студент</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in stats %}
+                    <tr>
+                        <td><strong>{{ row.group_name or 'Не указано' }}</strong></td>
+                        <td>{{ row.students_count }}</td>
+                        <td>
+                            <span class="badge bg-success">{{ row.achievements_count }}</span>
+                        </td>
+                        <td>{{ row.competitions_count }}</td>
+                        <td>
+                            {% if row.students_count > 0 %}
+                                {{ (row.achievements_count / row.students_count)|round(1) }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if row.top_student %}
+                                {{ row.top_student }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- График активности -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0">Активность по годам</h5>
+    </div>
+    <div class="card-body">
+        <canvas id="activityChart" style="height: 300px;"></canvas>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+function exportReport(format) {
+    window.location.href = `/reports/export/department?format=${format}`;
+}
+
+// Простой график
+const ctx = document.getElementById('activityChart').getContext('2d');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['2022', '2023', '2024', '2025'],
+        datasets: [{
+            label: 'Достижения',
+            data: [12, 19, 25, 32],
+            backgroundColor: '#00f3ff',
+            borderColor: '#9d00ff',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                labels: { color: '#fff' }
+            }
+        },
+        scales: {
+            y: {
+                grid: { color: 'rgba(255,255,255,0.1)' },
+                ticks: { color: '#fff' }
+            },
+            x: {
+                grid: { color: 'rgba(255,255,255,0.1)' },
+                ticks: { color: '#fff' }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row min-vh-75 align-items-center">
+    <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-1 mb-4" style="color: #00f3ff; text-shadow: 0 0 30px #00f3ff, 0 0 60px #9d00ff;">
+            <i class="bi bi-trophy-fill"></i> СТAК
+        </h1>
+        <p class="lead mb-5" style="font-size: 1.8rem; background: linear-gradient(45deg, #fff, #00f3ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            Студенческий Трекер Активностей и Компетенций
+        </p>
+        
+        <div class="row mb-5">
+            <div class="col-md-4 mb-4">
+                <div class="card h-100" style="border-color: #00f3ff;">
+                    <div class="card-body text-center">
+                        <i class="bi bi-flag-fill" style="font-size: 3rem; color: #00f3ff;"></i>
+                        <h3 class="mt-3">Соревнования</h3>
+                        <p class="text-secondary">CTF, олимпиады, хакатоны и конкурсы</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card h-100" style="border-color: #9d00ff;">
+                    <div class="card-body text-center">
+                        <i class="bi bi-stars" style="font-size: 3rem; color: #9d00ff;"></i>
+                        <h3 class="mt-3">Достижения</h3>
+                        <p class="text-secondary">Храни свои победы и сертификаты</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card h-100" style="border-color: #00ff9d;">
+                    <div class="card-body text-center">
+                        <i class="bi bi-graph-up-arrow" style="font-size: 3rem; color: #00ff9d;"></i>
+                        <h3 class="mt-3">Статистика</h3>
+                        <p class="text-secondary">Отчеты по кафедре и студентам</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if not current_user.is_authenticated %}
+        <div class="mt-5">
+            <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg px-5 py-3" style="font-size: 1.5rem;">
+                <i class="bi bi-box-arrow-in-right"></i> Войти в систему
+            </a>
+        </div>
+        
+        <div class="mt-4">
+            <p class="text-secondary">
+                <i class="bi bi-info-circle-fill"></i> 
+                Тестовые пользователи: admin/admin, teacher/teacher, student/student
+            </p>
+        </div>
+        {% else %}
+        <div class="mt-5">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg px-5 py-3" style="font-size: 1.5rem;">
+                <i class="bi bi-speedometer2"></i> Перейти в панель управления
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mt-5 pt-5">
+    <div class="col-12 text-center">
+        <h2 class="mb-4" style="color: #9d00ff;">Топ студентов</h2>
+    </div>
+    
+    {% for i in range(3) %}
+    <div class="col-md-4 mb-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-{{ ['star-fill', 'trophy-fill', 'award-fill'][i] }}" 
+                   style="font-size: 2rem; color: {{ ['#ffd700', '#c0c0c0', '#cd7f32'][i] }};"></i>
+                <h4 class="mt-2">Иван Петров</h4>
+                <p class="text-secondary">КЗИ-241</p>
+                <div class="d-flex justify-content-around">
+                    <span><i class="bi bi-trophy"></i> 5 побед</span>
+                    <span><i class="bi bi-calendar"></i> 3 CTF</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

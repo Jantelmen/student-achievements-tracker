@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow">
+            <div class="card-header bg-transparent text-center py-3">
+                <h4 class="mb-0" style="color: #00f3ff;">
+                    <i class="bi bi-box-arrow-in-right"></i> Вход в систему
+                </h4>
+            </div>
+            
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-4">
+                        <label for="username" class="form-label" style="color: #9d00ff;">
+                            <i class="bi bi-person-badge"></i> Логин
+                        </label>
+                        <input type="text" class="form-control bg-dark text-white border-secondary" 
+                               id="username" name="username" required
+                               placeholder="Введите логин"
+                               style="border-color: #00f3ff40 !important;">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="password" class="form-label" style="color: #9d00ff;">
+                            <i class="bi bi-key"></i> Пароль
+                        </label>
+                        <input type="password" class="form-control bg-dark text-white border-secondary" 
+                               id="password" name="password" required
+                               placeholder="Введите пароль"
+                               style="border-color: #00f3ff40 !important;">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="bi bi-box-arrow-in-right"></i> Войти
+                    </button>
+                </form>
+                
+                <hr class="my-4" style="border-color: #00f3ff20;">
+                
+                <div class="text-center">
+                    <small class="text-secondary">
+                        <strong style="color: #00f3ff;">Демо-доступ:</strong><br>
+                        <span class="badge bg-danger me-1">admin</span> admin / admin<br>
+                        <span class="badge bg-success me-1">teacher</span> teacher / teacher<br>
+                        <span class="badge bg-info me-1">student</span> student / student
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-3">
+            <a href="{{ url_for('index') }}" class="text-secondary text-decoration-none">
+                <i class="bi bi-arrow-left"></i> На главную
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

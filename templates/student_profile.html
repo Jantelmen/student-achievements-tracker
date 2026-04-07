@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <!-- Информация о студенте -->
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    {% if student.avatar_path %}
+                    <img src="{{ url_for('static', filename='uploads/avatars/' + student.avatar_path) }}" 
+                         class="rounded-circle" width="150" height="150" style="object-fit: cover;">
+                    {% else %}
+                    <div class="rounded-circle bg-primary mx-auto d-flex align-items-center justify-content-center"
+                         style="width: 150px; height: 150px;">
+                        <span class="display-1 text-white">{{ student.first_name[0] }}{{ student.last_name[0] }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <h3>{{ student.last_name }} {{ student.first_name }}</h3>
+                
+                <div class="mt-3">
+                    <p class="mb-1"><i class="bi bi-envelope-fill text-secondary"></i> {{ student.email }}</p>
+                    <p class="mb-1"><i class="bi bi-people-fill text-secondary"></i> Группа: {{ student.group_name }}</p>
+                    <p class="mb-1"><i class="bi bi-calendar text-secondary"></i> Поступил: {{ student.enrollment_year }}</p>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-6">
+                        <h4 class="text-success">{{ achievements|length }}</h4>
+                        <small class="text-secondary">Достижений</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-warning">
+                            {{ achievements|selectattr('is_confirmed', 'equalto', true)|list|length }}
+                        </h4>
+                        <small class="text-secondary">Подтверждено</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Достижения студента -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-stars"></i> Достижения</h5>
+                <a href="{{ url_for('achievement_add') }}?student_id={{ student.student_id }}" 
+                   class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus"></i> Добавить
+                </a>
+            </div>
+            
+            <div class="card-body">
+                {% if achievements %}
+                <div class="timeline">
+                    {% for ach in achievements %}
+                    <div class="card mb-3 border-{{ 'success' if ach.is_confirmed else 'warning' }}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-1">{{ ach.comp_title }}</h6>
+                                    <p class="small text-secondary mb-2">
+                                        <i class="bi bi-calendar"></i> {{ ach.date_achieved }}
+                                        {% if ach.level %}
+                                        · <span class="badge bg-info">{{ ach.level }}</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <span class="badge bg-{{ 'success' if ach.is_confirmed else 'warning' }}">
+                                    {{ 'Подтверждено' if ach.is_confirmed else 'Ожидает' }}
+                                </span>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-success">{{ ach.result }}</span>
+                                
+                                <div class="btn-group btn-group-sm">
+                                    {% if ach.diploma_path %}
+                                    <a href="{{ url_for('static', filename='uploads/diplomas/' + ach.diploma_path) }}" 
+                                       class="btn btn-outline-info" target="_blank">
+                                        <i class="bi bi-file-earmark"></i>
+                                    </a>
+                                    {% endif %}
+                                    
+                                    {% if current_user.is_teacher() and not ach.is_confirmed %}
+                                    <a href="#" class="btn btn-outline-success" 
+                                       onclick="confirmAchievement({{ ach.achievement_id }})">
+                                        <i class="bi bi-check-lg"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            {% if ach.teacher_first %}
+                            <small class="text-secondary d-block mt-2">
+                                <i class="bi bi-person-badge"></i> Преподаватель: {{ ach.teacher_last }} {{ ach.teacher_first }}
+                            </small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-center text-secondary py-5">
+                    <i class="bi bi-inbox" style="font-size: 3rem;"></i><br>
+                    У студента пока нет достижений
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmAchievement(id) {
+    if (confirm('Подтвердить это достижение?')) {
+        fetch(`/api/achievements/${id}/confirm`, { method: 'POST' })
+            .then(() => location.reload());
+    }
+}
+</script>
+{% endblock %}

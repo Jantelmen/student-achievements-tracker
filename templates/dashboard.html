@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-4">
+            <i class="bi bi-speedometer2" style="color: #00f3ff;"></i> 
+            Панель управления
+        </h1>
+        <p class="lead text-secondary">Привет, {{ current_user.username }}! Добро пожаловать в систему.</p>
+    </div>
+</div>
+
+<!-- Карточки статистики -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-secondary mb-1">Студенты</h6>
+                        <h2 class="mb-0" id="students-count">...</h2>
+                    </div>
+                    <i class="bi bi-people-fill" style="font-size: 2.5rem; color: #00f3ff;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-secondary mb-1">Мероприятия</h6>
+                        <h2 class="mb-0" id="competitions-count">...</h2>
+                    </div>
+                    <i class="bi bi-calendar-event-fill" style="font-size: 2.5rem; color: #9d00ff;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-secondary mb-1">Достижения</h6>
+                        <h2 class="mb-0" id="achievements-count">...</h2>
+                    </div>
+                    <i class="bi bi-stars" style="font-size: 2.5rem; color: #00ff9d;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-secondary mb-1">Преподаватели</h6>
+                        <h2 class="mb-0" id="teachers-count">...</h2>
+                    </div>
+                    <i class="bi bi-person-badge-fill" style="font-size: 2.5rem; color: #ff6b6b;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Быстрые действия -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning-charge-fill"></i> Быстрые действия
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% if current_user.is_teacher() %}
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('students_list') }}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-person-plus-fill"></i> Добавить студента
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('competitions_list') }}" class="btn btn-outline-success w-100">
+                            <i class="bi bi-calendar-plus"></i> Добавить мероприятие
+                        </a>
+                    </div>
+                    {% endif %}
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('achievements_list') }}" class="btn btn-outline-info w-100">
+                            <i class="bi bi-plus-circle"></i> Все достижения
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('achievement_add') }}" class="btn btn-outline-warning w-100">
+                            <i class="bi bi-upload"></i> Загрузить достижение
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Последние достижения -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history"></i> Последние достижения
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Студент</th>
+                                <th>Мероприятие</th>
+                                <th>Результат</th>
+                                <th>Дата</th>
+                                <th>Статус</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for achievement in achievements %}
+                            <tr>
+                                <td>{{ achievement.student_first }} {{ achievement.student_last }}</td>
+                                <td>{{ achievement.comp_title }}</td>
+                                <td><span class="badge bg-success">{{ achievement.result }}</span></td>
+                                <td>{{ achievement.date_achieved }}</td>
+                                <td>
+                                    {% if achievement.is_confirmed %}
+                                    <span class="badge bg-success">✓ Подтверждено</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">⏳ Ожидает</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Загрузка статистики
+    fetch('/api/stats')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('students-count').textContent = data.students || '0';
+            document.getElementById('competitions-count').textContent = data.competitions || '0';
+            document.getElementById('achievements-count').textContent = data.achievements || '0';
+            document.getElementById('teachers-count').textContent = data.teachers || '0';
+        })
+        .catch(error => {
+            console.error('Error loading stats:', error);
+            // Значения по умолчанию
+            document.getElementById('students-count').textContent = '4';
+            document.getElementById('competitions-count').textContent = '3';
+            document.getElementById('achievements-count').textContent = '4';
+            document.getElementById('teachers-count').textContent = '2';
+        });
+});
+</script>
+{% endblock %}
