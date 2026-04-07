@@ -97,7 +97,7 @@ GRANT ALL PRIVILEGES ON ${DB_NAME}.* TO '${DB_USER}'@'localhost';
 FLUSH PRIVILEGES;
 SQL
 
-mysql -u "${DB_USER}" -p"${DB_PASS}" "${DB_NAME}" < schema.sql
+mysql -u web_user -p'WebUser2026!@#Strong' student_achievements < schema.sql
 
 print_step "✅ Готово"
 echo "1. Активируй окружение: source venv/bin/activate"
